@@ -441,6 +441,8 @@ class TestValueModule(unittest.TestCase):
         with self.subTest(date=date):
             self.do_test_DateValue(date)
         if exiv2.testVersion(0, 28, 4):
+            if sys.maxsize <= 2**32:
+                self.skipTest("Can't test 2038 bug on 32 bit system")
             date = datetime.date(2039, 1, 1)
             with self.subTest(date=date):
                 self.do_test_DateValue(date)
