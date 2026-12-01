@@ -138,15 +138,6 @@ _GET_ENUM_FROM_DATA(Exiv2::name, alias_strip)
 %enddef // DEFINE_ENUM
 
 
-%define DEPRECATED_ENUM(moved_to, name)
-%pythoncode %{
-from exiv2.extras import _deprecated_enum
-
-name = _deprecated_enum(#moved_to, moved_to.name)
-%}
-%enddef // DEPRECATED_ENUM
-
-
 %define IMPORT_CLASS_ENUM(module, class, name)
 %typemap(doctype) Exiv2::class::name ":py:class:`" #class "." #name "`"
 _ENUM_COMMON(Exiv2::class::name)

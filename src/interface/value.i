@@ -218,16 +218,9 @@ DEFINE_CLASS_ENUM(XmpValue, XmpArrayType,)
 DEFINE_CLASS_ENUM(XmpValue, XmpStruct,)
 #else
 IMPORT_CLASS_ENUM(_value, CommentValue, CharsetId)
-IMPORT_CLASS_ENUM(_value, CommentValue, XmpArrayType)
-IMPORT_CLASS_ENUM(_value, CommentValue, XmpStruct)
+IMPORT_CLASS_ENUM(_value, XmpValue, XmpArrayType)
+IMPORT_CLASS_ENUM(_value, XmpValue, XmpStruct)
 #endif
-
-// deprecated since 2023-12-01
-DEPRECATED_ENUM(CommentValue, CharsetId)
-// deprecated since 2023-12-01
-DEPRECATED_ENUM(XmpValue, XmpArrayType)
-// deprecated since 2023-12-01
-DEPRECATED_ENUM(XmpValue, XmpStruct)
 
 // ---- Macros ----
 // Macro for all subclasses of Exiv2::Value

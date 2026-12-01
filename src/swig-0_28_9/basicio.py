@@ -12,10 +12,3 @@ if getattr(globals().get("__spec__"), "parent", None) or __package__ or "." in _
     from ._basicio import *
 else:
     from _basicio import *
-
-
-from exiv2.extras import _deprecated_enum
-
-Position = _deprecated_enum("BasicIo", BasicIo.Position)
-
-

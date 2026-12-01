@@ -25,18 +25,3 @@ if 'sphinx' in sys.modules:
 '''
 
 
-from exiv2.extras import _deprecated_enum
-
-CharsetId = _deprecated_enum("CommentValue", CommentValue.CharsetId)
-
-
-from exiv2.extras import _deprecated_enum
-
-XmpArrayType = _deprecated_enum("XmpValue", XmpValue.XmpArrayType)
-
-
-from exiv2.extras import _deprecated_enum
-
-XmpStruct = _deprecated_enum("XmpValue", XmpValue.XmpStruct)
-
-

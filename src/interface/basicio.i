@@ -235,9 +235,6 @@ DEFINE_CLASS_ENUM(BasicIo, Position,)
 IMPORT_CLASS_ENUM(_basicio, BasicIo, Position)
 #endif
 
-// deprecated since 2023-12-01
-DEPRECATED_ENUM(BasicIo, Position)
-
 %ignore Exiv2::BasicIo::bigBlock_;
 %ignore Exiv2::BasicIo::operator=;
 %ignore Exiv2::BasicIo::populateFakeData;

@@ -1,6 +1,6 @@
 # python-exiv2 - Python interface to exiv2
 # http://github.com/jim-easterbrook/python-exiv2
-# Copyright (C) 2025  Jim Easterbrook  jim@jim-easterbrook.me.uk
+# Copyright (C) 2025-26  Jim Easterbrook  jim@jim-easterbrook.me.uk
 #
 # This file is part of python-exiv2.
 #
@@ -41,25 +41,6 @@ class Exiv2Error(Exception):
 
 
 logger = logging.getLogger('exiv2')
-
-
-class DeprecatedEnumMeta(enum.EnumMeta):
-    def __getattribute__(cls, name):
-        obj = super().__getattribute__(name)
-        if isinstance(obj, enum.IntEnum):
-            warnings.warn(cls._msg, DeprecationWarning, 2)
-        return obj
-
-
-class DeprecatedEnum(enum.IntEnum, metaclass=DeprecatedEnumMeta):
-    pass
-
-
-def _deprecated_enum(moved_to, new_enum):
-    name = new_enum.__name__
-    result = DeprecatedEnum(name, new_enum.__members__)
-    result._msg = f"Use '{moved_to}.{name}' instead of '{name}'"
-    return result
 
 
 def _create_enum(module, name, alias_strip, members):

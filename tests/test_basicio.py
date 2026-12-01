@@ -181,7 +181,7 @@ class TestBasicIoModule(unittest.TestCase):
             self.assertEqual(view, self.data)
         # seek & tell
         with self.assertWarns(DeprecationWarning):
-            self.assertEqual(io.seek(0, exiv2.Position.beg), 0)
+            self.assertEqual(io.seek(0, exiv2.BasicIo.Position.beg), 0)
         with self.assertWarns(DeprecationWarning):
             self.assertEqual(io.tell(), 0)
         with self.assertWarns(DeprecationWarning):

@@ -132,8 +132,6 @@ class TestValueModule(unittest.TestCase):
             self.assertEqual(sys.getrefcount(copy), 2)
 
     def do_common_xmp_tests(self, value):
-        with self.assertWarns(DeprecationWarning):
-            type_ = exiv2.XmpArrayType.xaSeq
         for type_ in (exiv2.XmpValue.XmpArrayType.xaSeq,
                       exiv2.XmpValue.XmpArrayType.xaBag,
                       exiv2.XmpValue.XmpArrayType.xaAlt,
@@ -143,8 +141,6 @@ class TestValueModule(unittest.TestCase):
             value.setXmpArrayType(type_)
             self.check_result(
                 value.xmpArrayType(), exiv2.XmpValue.XmpArrayType, type_)
-        with self.assertWarns(DeprecationWarning):
-            type_ = exiv2.XmpStruct.xsStruct
         for type_ in (exiv2.XmpValue.XmpStruct.xsStruct,
                       exiv2.XmpValue.XmpStruct.xsNone):
             value.setXmpStruct(type_)
@@ -183,8 +179,6 @@ class TestValueModule(unittest.TestCase):
         value = exiv2.CommentValue(text)
         self.assertIsInstance(value, exiv2.CommentValue)
         # other methods
-        with self.assertWarns(DeprecationWarning):
-            result = exiv2.CharsetId.ascii
         self.check_result(value.charsetId(), exiv2.CommentValue.CharsetId,
                           exiv2.CommentValue.CharsetId.unicode)
         self.check_result(value.comment(), str, raw_text)
