@@ -19,6 +19,8 @@ along with this program.  If not, see
 Changes in v0.21.0:
   1/ Drop support for libexiv2 < 0.28.0
   2/ Remove "top level" enums deprecated since v0.16.0
+  3/ Remove datum.value(type) and datum.getValue(type) methods deprecated
+     since v0.16.0
 
 Changes in v0.20.0:
   1/ Deprecate all use of BasicIo objects. Please let me know if this is a
