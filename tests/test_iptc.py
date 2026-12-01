@@ -139,9 +139,6 @@ class TestIptcModule(unittest.TestCase):
         self.assertEqual(datum.count(), 28)
         self.assertEqual(datum.familyName(), 'Iptc')
         self.assertIsInstance(datum.getValue(), exiv2.StringValue)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsInstance(
-                datum.getValue(exiv2.TypeId.string), exiv2.StringValue)
         self.assertEqual(datum.groupName(), 'Application2')
         self.assertEqual(datum.key(), 'Iptc.Application2.Caption')
         self.assertEqual(datum.print(), 'Good view of the lighthouse.')
@@ -155,10 +152,7 @@ class TestIptcModule(unittest.TestCase):
         self.assertEqual(datum.tagLabel(), 'Caption')
         self.assertEqual(datum.tagName(), 'Caption')
         self.assertEqual(datum.toFloat(0), 71.0)
-        if exiv2.testVersion(0, 28, 0):
-            self.assertEqual(datum.toInt64(0), 71)
-        else:
-            self.assertEqual(datum.toLong(0), 71)
+        self.assertEqual(datum.toInt64(0), 71)
         self.assertEqual(datum.toRational(0), (71, 1))
         self.assertEqual(datum.toString(), 'Good view of the lighthouse.')
         self.assertEqual(datum.toString(0), 'Good view of the lighthouse.')
@@ -166,9 +160,6 @@ class TestIptcModule(unittest.TestCase):
         self.assertEqual(datum.typeName(), 'String')
         self.assertEqual(datum.typeSize(), 1)
         self.assertIsInstance(datum.value(), exiv2.StringValue)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsInstance(
-                datum.value(exiv2.TypeId.string), exiv2.StringValue)
         buf = io.StringIO()
         with self.assertWarns(DeprecationWarning):
             buf = datum.write(buf)

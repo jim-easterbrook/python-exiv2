@@ -159,9 +159,6 @@ class TestXmpModule(unittest.TestCase):
         self.assertEqual(datum.count(), 3)
         self.assertEqual(datum.familyName(), 'Xmp')
         self.assertIsInstance(datum.getValue(), exiv2.LangAltValue)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsInstance(
-                datum.getValue(exiv2.TypeId.langAlt), exiv2.LangAltValue)
         self.assertEqual(datum.groupName(), 'dc')
         self.assertEqual(datum.key(), 'Xmp.dc.description')
         self.assertEqual(datum.print(), 'lang="x-default" Good view of the'
@@ -174,10 +171,7 @@ class TestXmpModule(unittest.TestCase):
         self.assertEqual(datum.tagLabel(), 'Description')
         self.assertEqual(datum.tagName(), 'description')
         self.assertEqual(datum.toFloat(0), 0.0)
-        if exiv2.testVersion(0, 28, 0):
-            self.assertEqual(datum.toInt64(0), 0)
-        else:
-            self.assertEqual(datum.toLong(0), 0)
+        self.assertEqual(datum.toInt64(0), 0)
         self.assertEqual(datum.toRational(0), (0, 0))
         self.assertEqual(
             datum.toString(), 'lang="x-default" Good view of the lighthouse.,'
@@ -188,9 +182,6 @@ class TestXmpModule(unittest.TestCase):
         self.assertEqual(datum.typeName(), 'LangAlt')
         self.assertEqual(datum.typeSize(), 0)
         self.assertIsInstance(datum.value(), exiv2.LangAltValue)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsInstance(
-                datum.value(exiv2.TypeId.langAlt), exiv2.LangAltValue)
         buf = io.StringIO()
         with self.assertWarns(DeprecationWarning):
             buf = datum.write(buf)

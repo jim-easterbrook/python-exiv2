@@ -103,7 +103,7 @@ KEEP_REFERENCE(const Exiv2::Value&)
     }
 %}
 // DataValue constructor and DataValue::read can take a Python buffer
-INPUT_BUFFER_RO(const Exiv2::byte* buf, BUFLEN_T len)
+INPUT_BUFFER_RO(const Exiv2::byte* buf, size_t len)
 
 // Value::copy can write to a Python buffer
 OUTPUT_BUFFER_RW(Exiv2::byte* buf,)
@@ -160,7 +160,7 @@ static swig_type_info* get_swig_type(Exiv2::Value* value) {
 
 }
 %typemap(out, fragment="get_swig_type")
-        (Exiv2::Value::SMART_PTR), (std::unique_ptr<Exiv2::Value>) {
+        (Exiv2::Value::UniquePtr), (std::unique_ptr<Exiv2::Value>) {
     if ($1.get()) {
         Exiv2::Value* value = $1.release();
         $result = SWIG_NewPointerObj(
@@ -202,8 +202,8 @@ static swig_type_info* get_swig_type(Exiv2::Value* value) {
 
 // Ignore now redundant overloaded methods
 %ignore Exiv2::DataValue::DataValue();
-%ignore Exiv2::DataValue::DataValue(byte const *, BUFLEN_T);
-%ignore Exiv2::DataValue::DataValue(byte const *, BUFLEN_T, ByteOrder);
+%ignore Exiv2::DataValue::DataValue(byte const *, size_t);
+%ignore Exiv2::DataValue::DataValue(byte const *, size_t, ByteOrder);
 %ignore Exiv2::Value::toFloat() const;
 %ignore Exiv2::Value::toInt64() const;
 %ignore Exiv2::Value::toLong() const;
@@ -218,16 +218,9 @@ DEFINE_CLASS_ENUM(XmpValue, XmpArrayType,)
 DEFINE_CLASS_ENUM(XmpValue, XmpStruct,)
 #else
 IMPORT_CLASS_ENUM(_value, CommentValue, CharsetId)
-IMPORT_CLASS_ENUM(_value, CommentValue, XmpArrayType)
-IMPORT_CLASS_ENUM(_value, CommentValue, XmpStruct)
+IMPORT_CLASS_ENUM(_value, XmpValue, XmpArrayType)
+IMPORT_CLASS_ENUM(_value, XmpValue, XmpStruct)
 #endif
-
-// deprecated since 2023-12-01
-DEPRECATED_ENUM(CommentValue, CharsetId)
-// deprecated since 2023-12-01
-DEPRECATED_ENUM(XmpValue, XmpArrayType)
-// deprecated since 2023-12-01
-DEPRECATED_ENUM(XmpValue, XmpStruct)
 
 // ---- Macros ----
 // Macro for all subclasses of Exiv2::Value
@@ -236,7 +229,7 @@ DEPRECATED_ENUM(XmpValue, XmpStruct)
 %ignore type_name::value_;
 // Ignore overloaded methods replaced by default typemaps
 %ignore type_name::copy(byte *) const;
-%ignore type_name::read(byte const *, BUFLEN_T);
+%ignore type_name::read(byte const *, size_t);
 %noexception type_name::~part_name;
 %noexception type_name::append;
 %noexception type_name::count;
@@ -262,11 +255,8 @@ VALUE_SUBCLASS(Exiv2::ValueType<item_type>, type_name)
 %typemap(default) Exiv2::TypeId typeId {$1 = type_id;}
 // Ignore now overloaded constructors
 %ignore Exiv2::ValueType<item_type>::ValueType(item_type const &);
-#if EXIV2_VERSION_HEX < 0x001c0000
-%ignore Exiv2::ValueType<item_type>::ValueType();
-#endif
 %ignore Exiv2::ValueType<item_type>::ValueType(
-    byte const *, BUFLEN_T, ByteOrder);
+    byte const *, size_t, ByteOrder);
 // Also need to ignore equivalent primitive type definitions
 %ignore Exiv2::ValueType<item_type>::ValueType(short const &);
 %ignore Exiv2::ValueType<item_type>::ValueType(unsigned short const &);
@@ -323,13 +313,6 @@ STRUCT_DICT(Exiv2::TimeValue::Time, true, false)
 }
 
 // Use SWIG default value handling instead of C++ overloads
-%typemap(default) int second {$1 = 0;}
-%typemap(default) int tzHour {$1 = 0;}
-%typemap(default) int tzMinute {$1 = 0;}
-%ignore Exiv2::TimeValue::TimeValue(int,int);
-%ignore Exiv2::TimeValue::TimeValue(int,int,int);
-%ignore Exiv2::TimeValue::TimeValue(int,int,int,int);
-// int is replaced by int32_t from exiv2 0.28.0
 %typemap(default) int32_t second {$1 = 0;}
 %typemap(default) int32_t tzHour {$1 = 0;}
 %typemap(default) int32_t tzMinute {$1 = 0;}

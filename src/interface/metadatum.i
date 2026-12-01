@@ -1,6 +1,6 @@
 // python-exiv2 - Python interface to libexiv2
 // http://github.com/jim-easterbrook/python-exiv2
-// Copyright (C) 2021-25  Jim Easterbrook  jim@jim-easterbrook.me.uk
+// Copyright (C) 2021-26  Jim Easterbrook  jim@jim-easterbrook.me.uk
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -56,7 +56,7 @@ EXCEPTION()
 %ignore Exiv2::Metadatum::toLong() const;
 %ignore Exiv2::Metadatum::toRational() const;
 %ignore Exiv2::Metadatum::toString() const;
-%ignore Exiv2::Metadatum::toString(BUFLEN_T) const;
+%ignore Exiv2::Metadatum::toString(size_t) const;
 %ignore Exiv2::Metadatum::toUint32() const;
 
 // Use default parameter in print() and write()

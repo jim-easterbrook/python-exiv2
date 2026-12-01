@@ -140,17 +140,6 @@ DEPRECATE_FUNCTION(Exiv2::datum_type::write, true)
     bool operator!=(const Exiv2::datum_type &other) const {
         return &other != self;
     }
-    // Extend Metadatum to allow getting value as a specific type.
-    Exiv2::Value::SMART_PTR getValue(Exiv2::TypeId as_type) {
-        // deprecated since 2023-12-07
-        PyErr_WarnEx(PyExc_DeprecationWarning, "Requested type ignored.", 1);
-        return $self->getValue();
-    }
-    const Exiv2::Value& value(Exiv2::TypeId as_type) {
-        // deprecated since 2023-12-07
-        PyErr_WarnEx(PyExc_DeprecationWarning, "Requested type ignored.", 1);
-        return $self->value();
-    }
     // Old _print method for compatibility
     std::string _print(const Exiv2::ExifData* pMetadata) const {
         // deprecated since 2024-01-29
@@ -160,7 +149,7 @@ DEPRECATE_FUNCTION(Exiv2::datum_type::write, true)
     }
     // toString parameter does not default to 0, so bypass default typemap
     std::string toString() const { return self->toString(); }
-    std::string toString(BUFLEN_T i) const { return self->toString(i); }
+    std::string toString(size_t i) const { return self->toString(i); }
 }
 
 %enddef // METADATUM_WRAPPERS

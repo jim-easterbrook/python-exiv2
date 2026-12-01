@@ -83,23 +83,16 @@ class TestValueModule(unittest.TestCase):
             self.assertIsInstance(result, float)
             self.assertAlmostEqual(result, float(number), places=5)
             self.assertEqual(value.toFloat(0), value.toFloat())
-        if exiv2.testVersion(0, 28, 0):
-            result = value.toUint32(0)
-            if value.ok():
-                self.assertEqual(value.ok(), True)
-                self.check_result(result, int, int(number))
-                self.assertEqual(result, value.toUint32())
-            result = value.toInt64(0)
-            if value.ok():
-                self.assertEqual(value.ok(), True)
-                self.check_result(result, int, int(number))
-                self.assertEqual(result, value.toInt64())
-        else:
-            result = value.toLong(0)
-            if value.ok():
-                self.assertEqual(value.ok(), True)
-                self.check_result(result, int, int(number))
-                self.assertEqual(result, value.toLong())
+        result = value.toUint32(0)
+        if value.ok():
+            self.assertEqual(value.ok(), True)
+            self.check_result(result, int, int(number))
+            self.assertEqual(result, value.toUint32())
+        result = value.toInt64(0)
+        if value.ok():
+            self.assertEqual(value.ok(), True)
+            self.check_result(result, int, int(number))
+            self.assertEqual(result, value.toInt64())
         result = value.toRational(0)
         if value.ok():
             self.assertEqual(value.ok(), True)
@@ -139,8 +132,6 @@ class TestValueModule(unittest.TestCase):
             self.assertEqual(sys.getrefcount(copy), 2)
 
     def do_common_xmp_tests(self, value):
-        with self.assertWarns(DeprecationWarning):
-            type_ = exiv2.XmpArrayType.xaSeq
         for type_ in (exiv2.XmpValue.XmpArrayType.xaSeq,
                       exiv2.XmpValue.XmpArrayType.xaBag,
                       exiv2.XmpValue.XmpArrayType.xaAlt,
@@ -150,8 +141,6 @@ class TestValueModule(unittest.TestCase):
             value.setXmpArrayType(type_)
             self.check_result(
                 value.xmpArrayType(), exiv2.XmpValue.XmpArrayType, type_)
-        with self.assertWarns(DeprecationWarning):
-            type_ = exiv2.XmpStruct.xsStruct
         for type_ in (exiv2.XmpValue.XmpStruct.xsStruct,
                       exiv2.XmpValue.XmpStruct.xsNone):
             value.setXmpStruct(type_)
@@ -190,8 +179,6 @@ class TestValueModule(unittest.TestCase):
         value = exiv2.CommentValue(text)
         self.assertIsInstance(value, exiv2.CommentValue)
         # other methods
-        with self.assertWarns(DeprecationWarning):
-            result = exiv2.CharsetId.ascii
         self.check_result(value.charsetId(), exiv2.CommentValue.CharsetId,
                           exiv2.CommentValue.CharsetId.unicode)
         self.check_result(value.comment(), str, raw_text)
@@ -203,8 +190,6 @@ class TestValueModule(unittest.TestCase):
         self.do_conversion_tests(value, text, data[0])
         self.do_dataarea_tests(value)
         # test bug #65
-        if not exiv2.testVersion(0, 28, 0):
-            return
         value = exiv2.CommentValue()
         # read some invalid data (odd length UTF-16)
         with self.assertWarns(DeprecationWarning):
@@ -441,6 +426,8 @@ class TestValueModule(unittest.TestCase):
         with self.subTest(date=date):
             self.do_test_DateValue(date)
         if exiv2.testVersion(0, 28, 4):
+            if sys.maxsize <= 2**32:
+                self.skipTest("Can't test 2038 bug on 32 bit system")
             date = datetime.date(2039, 1, 1)
             with self.subTest(date=date):
                 self.do_test_DateValue(date)

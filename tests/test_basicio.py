@@ -55,7 +55,8 @@ class TestBasicIoModule(unittest.TestCase):
     def test_CurlIo(self):
         https_image = ('https://raw.githubusercontent.com/jim-easterbrook'
                        '/python-exiv2/main/tests/image_02.jpg')
-        io = exiv2.ImageFactory.createIo(https_image)
+        with self.assertWarns(DeprecationWarning):
+            io = exiv2.ImageFactory.createIo(https_image)
         self.assertIsInstance(io, exiv2.BasicIo)
         self.assertEqual(io.ioType(), 'CurlIo')
         self.assertEqual(io.error(), False)
@@ -63,11 +64,14 @@ class TestBasicIoModule(unittest.TestCase):
         self.assertEqual(io.size(), 0)
         # open and close
         self.assertEqual(io.isopen(), False)
-        self.assertEqual(io.open(), 0)
+        try:
+            self.assertEqual(io.open(), 0)
+        except exiv2.Exiv2Error as ex:
+            self.skipTest(str(ex))
         self.assertEqual(io.size(), 15125)
         self.assertEqual(io.isopen(), True)
         self.assertEqual(io.close(), 0)
-        if exiv2.testVersion(1, 0, 0):
+        if exiv2.testVersion(0, 28, 9):
             self.assertEqual(io.isopen(), False)
         else:
             self.assertEqual(io.isopen(), True)
@@ -76,7 +80,8 @@ class TestBasicIoModule(unittest.TestCase):
                          'EXV_ENABLE_FILESYSTEM is off')
     def test_FileIo(self):
         # most functions are tested in test_MemIo
-        io = exiv2.ImageFactory.createIo(self.image_path)
+        with self.assertWarns(DeprecationWarning):
+            io = exiv2.ImageFactory.createIo(self.image_path)
         self.assertIsInstance(io, exiv2.BasicIo)
         self.assertEqual(io.ioType(), 'FileIo')
         self.assertEqual(io.error(), False)
@@ -91,7 +96,8 @@ class TestBasicIoModule(unittest.TestCase):
 
     def test_MemIo(self):
         # empty buffer
-        io = exiv2.ImageFactory.createIo(b'')
+        with self.assertWarns(DeprecationWarning):
+            io = exiv2.ImageFactory.createIo(b'')
         self.assertIsInstance(io, exiv2.BasicIo)
         self.assertEqual(io.ioType(), 'MemIo')
         self.assertEqual(io.size(), 0)
@@ -136,7 +142,8 @@ class TestBasicIoModule(unittest.TestCase):
             with self.assertRaises(IndexError):
                 view[0] = 0
         # non-empty buffer
-        io = exiv2.ImageFactory.createIo(self.data)
+        with self.assertWarns(DeprecationWarning):
+            io = exiv2.ImageFactory.createIo(self.data)
         self.assertIsInstance(io, exiv2.BasicIo)
         self.assertEqual(io.ioType(), 'MemIo')
         self.assertEqual(io.error(), False)
@@ -174,28 +181,18 @@ class TestBasicIoModule(unittest.TestCase):
             self.assertEqual(view, self.data)
         # seek & tell
         with self.assertWarns(DeprecationWarning):
-            self.assertEqual(io.seek(0, exiv2.Position.beg), 0)
+            self.assertEqual(io.seek(0, exiv2.BasicIo.Position.beg), 0)
         with self.assertWarns(DeprecationWarning):
             self.assertEqual(io.tell(), 0)
-        if exiv2.testVersion(0, 28, 0):
-            with self.assertWarns(DeprecationWarning):
-                self.assertEqual(
-                    io.seek(len(self.data) + 10, exiv2.BasicIo.Position.beg),
-                    exiv2.ErrorCode.kerGeneralError)
-            with self.assertWarns(DeprecationWarning):
-                with self.assertRaises(exiv2.Exiv2Error) as cm:
-                    io.seekOrThrow(len(self.data) + 10, exiv2.BasicIo.Position.beg)
-            self.assertEqual(cm.exception.code,
-                             exiv2.ErrorCode.kerCorruptedMetadata)
-        else:
-            with self.assertWarns(DeprecationWarning):
-                if exiv2.testVersion(0, 27, 2):
-                    self.assertEqual(io.seek(len(self.data) + 10,
-                                             exiv2.BasicIo.Position.beg),
-                                     exiv2.ErrorCode.kerErrorMessage)
-                else:
-                    self.assertEqual(io.seek(len(self.data) + 10,
-                                             exiv2.BasicIo.Position.beg), 0)
+        with self.assertWarns(DeprecationWarning):
+            self.assertEqual(
+                io.seek(len(self.data) + 10, exiv2.BasicIo.Position.beg),
+                exiv2.ErrorCode.kerGeneralError)
+        with self.assertWarns(DeprecationWarning):
+            with self.assertRaises(exiv2.Exiv2Error) as cm:
+                io.seekOrThrow(len(self.data) + 10, exiv2.BasicIo.Position.beg)
+        self.assertEqual(cm.exception.code,
+                         exiv2.ErrorCode.kerCorruptedMetadata)
         with self.assertWarns(DeprecationWarning):
             self.assertEqual(io.seek(0, exiv2.BasicIo.Position.end), 0)
         with self.assertWarns(DeprecationWarning):
@@ -219,12 +216,11 @@ class TestBasicIoModule(unittest.TestCase):
         with self.assertWarns(DeprecationWarning):
             self.assertEqual(io.read(buf), len(self.data))
         self.assertEqual(buf, self.data)
-        if exiv2.testVersion(0, 28, 0):
-            with self.assertWarns(DeprecationWarning):
-                with self.assertRaises(exiv2.Exiv2Error) as cm:
-                    io.readOrThrow(buf)
-                self.assertEqual(cm.exception.code,
-                                 exiv2.ErrorCode.kerCorruptedMetadata)
+        with self.assertWarns(DeprecationWarning):
+            with self.assertRaises(exiv2.Exiv2Error) as cm:
+                io.readOrThrow(buf)
+            self.assertEqual(cm.exception.code,
+                             exiv2.ErrorCode.kerCorruptedMetadata)
         with self.assertWarns(DeprecationWarning):
             self.assertEqual(io.tell(), len(self.data))
         with self.assertWarns(DeprecationWarning):
@@ -250,7 +246,8 @@ class TestBasicIoModule(unittest.TestCase):
         if count > 1000000:
             # self.data is "immortal"
             return
-        io = exiv2.ImageFactory.createIo(self.data)
+        with self.assertWarns(DeprecationWarning):
+            io = exiv2.ImageFactory.createIo(self.data)
         self.assertEqual(sys.getrefcount(self.data), count + 1)
         del io
         self.assertEqual(sys.getrefcount(self.data), count)
@@ -269,7 +266,8 @@ class TestBasicIoModule(unittest.TestCase):
                     tmp_path = os.path.normcase(
                         os.path.join(tmp_dir, file_name))
                     shutil.copyfile(self.image_path, tmp_path)
-                    io = exiv2.ImageFactory.createIo(tmp_path)
+                    with self.assertWarns(DeprecationWarning):
+                        io = exiv2.ImageFactory.createIo(tmp_path)
                     if cp in codes:
                         self.assertEqual(io.path(), tmp_path)
                     else:

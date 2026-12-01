@@ -66,7 +66,7 @@ UNIQUE_PTR(Exiv2::Image);
 %thread Exiv2::ImageFactory::open;
 
 // ImageFactory can open image or get type from a buffer
-INPUT_BUFFER_RO(const Exiv2::byte* data, BUFLEN_T size,
+INPUT_BUFFER_RO(const Exiv2::byte* data, size_t size,
                 ImageFactory_open, ImageFactory_createIo)
 
 // Release memory buffer after writeMetadata, as it creates its own copy
@@ -131,6 +131,13 @@ WINDOWS_PATH(const std::string& path)
 %typemap(default) bool enable {$1 = true;}
 %ignore Exiv2::enableBMFF();
 
+// Deprecate methods that return a BasicIo object
+// Deprecated since 2026-09-01
+DEPRECATE_FUNCTION(Exiv2::Image::io, true)
+DEPRECATE_FUNCTION(Exiv2::ImageFactory::checkType, true)
+DEPRECATE_FUNCTION(Exiv2::ImageFactory::createIo, true)
+DEPRECATE_FUNCTION(Exiv2::ImageFactory::getType(BasicIo&), true)
+
 // Extend ImageFactory to allow creation of a MemIo from a buffer
 %feature("docstring") Exiv2::ImageFactory::createIo "
 *Overload 1:*
@@ -166,13 +173,9 @@ Create a MemIo subclass of BasicIo using the provided memory.
 :return: A BasicIo object.
 "
 %extend Exiv2::ImageFactory {
-    static Exiv2::BasicIo::SMART_PTR createIo(
-        const Exiv2::byte* data, BUFLEN_T size) {
-#if EXIV2_VERSION_HEX < 0x001c0000
-        return Exiv2::BasicIo::AutoPtr(new Exiv2::MemIo(data, size));
-#else
+    static Exiv2::BasicIo::UniquePtr createIo(
+        const Exiv2::byte* data, size_t size) {
         return std::make_unique<Exiv2::MemIo>(data, size);
-#endif
     }
 }
 
@@ -206,7 +209,7 @@ static bool enableBMFF(bool enable) {
 }
 %}
 
-// In v0.28.x Image::setIccProfile takes ownership of its DataBuf input
+// Image::setIccProfile takes ownership of its DataBuf input
 // so we make a copy for it to own.
 %typemap(in) Exiv2::DataBuf&& {
     $typemap(in, Exiv2::DataBuf*)
@@ -221,34 +224,11 @@ KEEP_REFERENCE(Exiv2::XmpData&)
 KEEP_REFERENCE(Exiv2::DataBuf*)
 KEEP_REFERENCE(Exiv2::DataBuf&)
 
-#if EXIV2_VERSION_HEX < 0x001c0000
-// Extend ImageType namespace with ones that don't get picked up by swig
-%{
-namespace Exiv2::ImageType {
-    const int asf = 24;
-#if !EXIV2_TEST_VERSION(0,27,4)
-    const int bmff = 19;
-#endif
-    const int mkv = 21;
-    const int qtime = 22;
-    const int riff = 20;
-    const int webp = 23;
-}
-%}
-#endif
-
 #ifndef SWIGIMPORTED
 DEFINE_ENUM(ImageType,)
 #else
 IMPORT_ENUM(_image, ImageType)
 #endif
-
-#if EXIV2_VERSION_HEX < 0x001c0000
-// Convert ImageType results and parameters from int
-%apply Exiv2::ImageType {int type};
-%apply Exiv2::ImageType {int getType};
-%apply Exiv2::ImageType {int imageType};
-#endif  // EXIV2_VERSION_HEX
 
 // Exiv2 have deprecated supportsMetadata()
 // deprecated in python-exiv2 2025-09-17
@@ -261,9 +241,9 @@ EXIV2_DEPRECATED(Exiv2::Image::supportsMetadata)
 %ignore Exiv2::Image::xmpPacket() const;
 
 // Python uses BasicIo's buffer interface so these methods aren't needed
-%ignore Exiv2::ImageFactory::create(int, BasicIo::SMART_PTR);
-%ignore Exiv2::ImageFactory::create(ImageType, BasicIo::SMART_PTR);
-%ignore Exiv2::ImageFactory::open(BasicIo::SMART_PTR);
+%ignore Exiv2::ImageFactory::create(int, BasicIo::UniquePtr);
+%ignore Exiv2::ImageFactory::create(ImageType, BasicIo::UniquePtr);
+%ignore Exiv2::ImageFactory::open(BasicIo::UniquePtr);
 
 // Ignore stuff Python can't use
 %ignore Exiv2::Image::printStructure;
@@ -297,8 +277,5 @@ EXIV2_DEPRECATED(Exiv2::Image::supportsMetadata)
 %ignore byteSwap4;
 %ignore byteSwap8;
 
-#if EXIV2_VERSION_HEX >= 0x001c0000
 %include "exiv2/image_types.hpp"
-#endif
-
 %include "exiv2/image.hpp"

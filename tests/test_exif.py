@@ -162,9 +162,6 @@ class TestExifModule(unittest.TestCase):
         self.assertEqual(len(data_area), 0)
         self.assertEqual(datum.familyName(), 'Exif')
         self.assertIsInstance(datum.getValue(), exiv2.AsciiValue)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsInstance(
-                datum.getValue(exiv2.TypeId.asciiString), exiv2.AsciiValue)
         self.assertEqual(datum.groupName(), 'Image')
         self.assertEqual(datum.idx(), 2)
         self.assertEqual(datum.ifdName(), 'IFD0')
@@ -179,10 +176,7 @@ class TestExifModule(unittest.TestCase):
         self.assertEqual(datum.tagLabel(), 'Image Description')
         self.assertEqual(datum.tagName(), 'ImageDescription')
         self.assertEqual(datum.toFloat(0), 71.0)
-        if exiv2.testVersion(0, 28, 0):
-            self.assertEqual(datum.toInt64(0), 71)
-        else:
-            self.assertEqual(datum.toLong(0), 71)
+        self.assertEqual(datum.toInt64(0), 71)
         self.assertEqual(datum.toRational(0), (71, 1))
         self.assertEqual(datum.toString(), 'Good view of the lighthouse.')
         self.assertEqual(datum.toString(0), 'Good view of the lighthouse.')
@@ -190,9 +184,6 @@ class TestExifModule(unittest.TestCase):
         self.assertEqual(datum.typeName(), 'Ascii')
         self.assertEqual(datum.typeSize(), 1)
         self.assertIsInstance(datum.value(), exiv2.AsciiValue)
-        with self.assertWarns(DeprecationWarning):
-            self.assertIsInstance(
-                datum.value(exiv2.TypeId.asciiString), exiv2.AsciiValue)
         buf = io.StringIO()
         with self.assertWarns(DeprecationWarning):
             buf = datum.write(buf)

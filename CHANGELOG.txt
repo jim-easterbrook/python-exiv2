@@ -16,6 +16,21 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see
 <http://www.gnu.org/licenses/>.
 
+Changes in v0.21.0:
+  1/ Drop support for libexiv2 < 0.28.0
+  2/ Remove "top level" enums deprecated since v0.16.0
+  3/ Remove datum.value(type) and datum.getValue(type) methods deprecated
+     since v0.16.0
+
+Changes in v0.20.0:
+  1/ Deprecate all use of BasicIo objects. Please let me know if this is a
+     problem.
+  2/ Initialise XMP toolkit on startup and deprecate XmpParser.initialize
+  3/ Improved thread safety.
+
+Changes in v0.19.2:
+  1/ Binary wheels incorporate libexiv2 v0.28.9
+
 Changes in v0.19.1:
   1/ Reduce chance of "DLL hell" with Windows binary wheel.
   2/ XmpValueArray constructor checks typeId value.

@@ -1,6 +1,6 @@
 /* python-exiv2 - Python interface to libexiv2
  * http://github.com/jim-easterbrook/python-exiv2
- * Copyright (C) 2025  Jim Easterbrook  jim@jim-easterbrook.me.uk
+ * Copyright (C) 2025-26  Jim Easterbrook  jim@jim-easterbrook.me.uk
  *
  * This file is part of python-exiv2.
  *
@@ -52,17 +52,6 @@ public:
             return 0;
         return ptr->size();
     }
-#if EXIV2_VERSION_HEX < 0x001c0000
-    // Provide count() C++ method for index bounds check
-    long count() {
-        if (invalidated)
-            return 0;
-        Exiv2::Metadatum* ptr = **this;
-        if (!ptr)
-            return 0;
-        return ptr->count();
-    }
-#endif
     // Invalidate iterator unilaterally
     void _invalidate() { invalidated = true; }
     // Invalidate iterator if what it points to has been deleted
