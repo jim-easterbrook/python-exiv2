@@ -45,12 +45,10 @@ class TestImageModule(unittest.TestCase):
         with open(self.bmff_path, 'rb') as f:
             image_data = f.read()
         if not exiv2.versionInfo()['EXV_ENABLE_BMFF']:
-            if (exiv2.testVersion(0, 28, 0)
-                    or not exiv2.versionInfo()['EXV_ENABLE_VIDEO']):
-                with self.assertRaises(exiv2.Exiv2Error) as cm:
-                    image = exiv2.ImageFactory.open(image_data)
-                self.assertEqual(cm.exception.code,
-                                 exiv2.ErrorCode.kerMemoryContainsUnknownImageType)
+            with self.assertRaises(exiv2.Exiv2Error) as cm:
+                image = exiv2.ImageFactory.open(image_data)
+            self.assertEqual(cm.exception.code,
+                             exiv2.ErrorCode.kerMemoryContainsUnknownImageType)
             self.skipTest('EXV_ENABLE_BMFF is off')
         image = exiv2.ImageFactory.open(image_data)
         image.readMetadata()

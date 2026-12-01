@@ -54,9 +54,6 @@ EXCEPTION()
 %noexception Exiv2::DataBuf::data;
 %noexception Exiv2::DataBuf::reset;
 %noexception Exiv2::DataBuf::size;
-#if EXIV2_VERSION_HEX < 0x001c0000
-%noexception Exiv2::DataBuf::free;
-#endif
 
 // Function to set location of localisation files
 // (types.hpp includes exiv2's localisation stuff)
@@ -94,19 +91,6 @@ if os.path.isdir(_dir):
     _set_locale_dir(_dir)
 %}
 
-// C++ macros for DataBuf data and size
-#if EXIV2_VERSION_HEX < 0x001c0000
-%{
-#define DATABUF_DATA pData_
-#define DATABUF_SIZE size_
-%}
-#else
-%{
-#define DATABUF_DATA data()
-#define DATABUF_SIZE size()
-%}
-#endif
-
 // Make various enums more Pythonic
 #ifndef SWIGIMPORTED
 DEFINE_ENUM(AccessMode, 2)
@@ -122,7 +106,6 @@ IMPORT_ENUM(_types, TypeId)
 
 // Make Exiv2::DataBuf behave more like a tuple of ints
 %extend Exiv2::DataBuf {
-#if EXIV2_VERSION_HEX >= 0x001c0000
     bool __eq__(const Exiv2::byte *pData, size_t size) {
         if ($self->size() != size)
             return false;
@@ -133,20 +116,8 @@ IMPORT_ENUM(_types, TypeId)
             return true;
         return $self->cmpBytes(0, pData, size) != 0;
     }
-#else
-    bool __eq__(const Exiv2::byte *pData, long size) {
-        if ($self->size_ != size)
-            return false;
-        return std::memcmp($self->pData_, pData, size) == 0;
-    }
-    bool __ne__(const Exiv2::byte *pData, long size) {
-        if ($self->size_ != size)
-            return true;
-        return std::memcmp($self->pData_, pData, size) != 0;
-    }
-#endif
 }
-SQ_LENGTH(Exiv2::DataBuf, self->DATABUF_SIZE)
+SQ_LENGTH(Exiv2::DataBuf, self->size())
 
 // Memory efficient conversion of Exiv2::DataBuf return values
 %typemap(out) Exiv2::DataBuf %{
@@ -155,22 +126,22 @@ SQ_LENGTH(Exiv2::DataBuf, self->DATABUF_SIZE)
 %}
 
 // Allow Exiv2::DataBuf to be initialised from a Python buffer
-INPUT_BUFFER_RO(const Exiv2::byte *pData, BUFLEN_T size)
+INPUT_BUFFER_RO(const Exiv2::byte *pData, size_t size)
 
 // Expose Exiv2::DataBuf contents as a Python buffer
 %fragment("buffer_fill_info"{Exiv2::DataBuf}, "header") {
 static int buffer_fill_info(Exiv2::DataBuf* self, Py_buffer* view,
                             PyObject* exporter, int flags) {
-    return PyBuffer_FillInfo(view, exporter, self->DATABUF_DATA,
-                             self->DATABUF_SIZE, 0, flags);
+    return PyBuffer_FillInfo(view, exporter, self->data(),
+                             self->size(), 0, flags);
 };
 }
 EXPOSE_OBJECT_BUFFER(Exiv2::DataBuf)
 
 // Convert pData_ and data() result to a memoryview
-RETURN_VIEW(Exiv2::byte* pData_, arg1->DATABUF_SIZE, PyBUF_WRITE,
+RETURN_VIEW(Exiv2::byte* pData_, arg1->size(), PyBUF_WRITE,
             Exiv2::DataBuf::pData_)
-RETURN_VIEW(Exiv2::byte* data, arg1->DATABUF_SIZE, PyBUF_WRITE,
+RETURN_VIEW(Exiv2::byte* data, arg1->size(), PyBUF_WRITE,
             Exiv2::DataBuf::data)
 DEFINE_VIEW_CALLBACK(Exiv2::DataBuf,)
 
@@ -182,40 +153,9 @@ DEFINE_VIEW_CALLBACK(Exiv2::DataBuf,)
         SWIG_fail;
     }
 %}
-#if EXIV2_VERSION_HEX < 0x001c0000
-%typemap(ret, fragment="memoryview_funcs")
-        (void free) %{
-    if (release_views(self) < 0) {
-        Py_DECREF($result);
-        SWIG_fail;
-    }
-%}
-#endif
-
-#if EXIV2_VERSION_HEX < 0x001c0000
-// Backport Exiv2 v0.28.0 methods
-%extend Exiv2::DataBuf {
-    Exiv2::byte* data() const { return $self->pData_; }
-    size_t size() const { return $self->size_; }
-}
-
-// Deprecate pData_ and size_ getters
-%typemap(ret) Exiv2::byte* pData_ %{
-    // deprecated since 2023-11-22
-    PyErr_WarnEx(PyExc_DeprecationWarning,
-        "use 'DataBuf.data()' to get data", 1);
-%}
-%typemap(ret) long size_ %{
-    // deprecated since 2023-11-22
-    PyErr_WarnEx(PyExc_DeprecationWarning,
-        "use 'DataBuf.size()' to get size", 1);
-%}
-#endif
 
 // Allow a Python buffer to be passed to Exiv2::cmpBytes
-#if EXIV2_VERSION_HEX >= 0x001c0000
 INPUT_BUFFER_RO(const void *buf, size_t bufsize)
-#endif
 
 // Some things are read-only
 %immutable Exiv2::DataBuf::size_;

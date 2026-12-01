@@ -1,6 +1,6 @@
 // python-exiv2 - Python interface to libexiv2
 // http://github.com/jim-easterbrook/python-exiv2
-// Copyright (C) 2021-25  Jim Easterbrook  jim@jim-easterbrook.me.uk
+// Copyright (C) 2021-26  Jim Easterbrook  jim@jim-easterbrook.me.uk
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -122,21 +122,12 @@ DEFINE_CLASS_ENUM(LogMsg, Level,)
 IMPORT_CLASS_ENUM(_error, LogMsg, Level)
 #endif
 
-#if EXIV2_VERSION_HEX < 0x001c0000
-%{
-// kerInvalidLangAltValue added to ErrorCode in v0.27.4
-#if !EXIV2_TEST_VERSION(0,27,4)
-#define kerInvalidLangAltValue kerGeneralError
-#endif // EXIV2_TEST_VERSION
-%}
-#else
 %{
 // kerFileAccessDisabled added to ErrorCode in v0.28.4
 #if !EXIV2_TEST_VERSION(0,28,4)
 #define kerFileAccessDisabled kerGeneralError
 #endif // EXIV2_TEST_VERSION
 %}
-#endif
 #ifndef SWIGIMPORTED
 DEFINE_ENUM(ErrorCode,)
 #else

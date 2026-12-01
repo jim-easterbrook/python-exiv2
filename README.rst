@@ -1,4 +1,4 @@
-python-exiv2 v\ 0.20.0
+python-exiv2 v\ 0.21.0
 ======================
 
 python-exiv2 is a low level interface (or binding) to the exiv2_ C++ library.
@@ -52,12 +52,7 @@ If your software is currently incompatible with libexiv2 v0.28.x you can use an 
 
     $ pip install --user exiv2==0.16.2 --only-binary :all:
 
-Alternatively, if you have libexiv2 v0.27.x and its "development headers" installed on your computer, you can install python-exiv2 from source using your system libexiv2::
-
-    $ pip install --user exiv2 --no-binary :all:
-
-There are some changes in the libexiv2 API between v0.27.7 and v0.28.x.
-Eventually python-exiv2 will no longer support libexiv2 v0.27.x, so please update your software to use the changed API.
+Support for libexiv2 v0.27.x was removed in python-exiv2 v0.21.0.
 
 Thread safety
 -------------

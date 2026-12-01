@@ -1,6 +1,6 @@
 // python-exiv2 - Python interface to libexiv2
 // http://github.com/jim-easterbrook/python-exiv2
-// Copyright (C) 2024-25  Jim Easterbrook  jim@jim-easterbrook.me.uk
+// Copyright (C) 2024-26  Jim Easterbrook  jim@jim-easterbrook.me.uk
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -24,13 +24,6 @@
 IMPORT_ENUM(_error, ErrorCode)
 IMPORT_MODULE_OBJECT(extras, Exiv2Error)
 
-// Exiv2 throws different exception in v0.27
-#if EXIV2_VERSION_HEX < 0x001c0000
-#define EXV_EXCEPTION Exiv2::AnyError
-#else
-#define EXV_EXCEPTION Exiv2::Error
-#endif
-
 // Function that re-raises an exception to handle different types
 %fragment("_set_python_exception", "header",
           fragment="import_module_object"{Exiv2::Exiv2Error},
@@ -41,7 +34,7 @@ static void _set_python_exception() {
     try {
         throw;
     }
-    catch(EXV_EXCEPTION const& e) {
+    catch(Exiv2::Error const& e) {
         std::string msg = e.what();
         if (wcp_to_utf8(&msg))
             msg = e.what();

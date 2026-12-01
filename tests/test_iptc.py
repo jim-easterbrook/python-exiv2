@@ -155,10 +155,7 @@ class TestIptcModule(unittest.TestCase):
         self.assertEqual(datum.tagLabel(), 'Caption')
         self.assertEqual(datum.tagName(), 'Caption')
         self.assertEqual(datum.toFloat(0), 71.0)
-        if exiv2.testVersion(0, 28, 0):
-            self.assertEqual(datum.toInt64(0), 71)
-        else:
-            self.assertEqual(datum.toLong(0), 71)
+        self.assertEqual(datum.toInt64(0), 71)
         self.assertEqual(datum.toRational(0), (71, 1))
         self.assertEqual(datum.toString(), 'Good view of the lighthouse.')
         self.assertEqual(datum.toString(0), 'Good view of the lighthouse.')

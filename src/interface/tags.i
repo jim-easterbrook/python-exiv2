@@ -1,6 +1,6 @@
 // python-exiv2 - Python interface to libexiv2
 // http://github.com/jim-easterbrook/python-exiv2
-// Copyright (C) 2021-25  Jim Easterbrook  jim@jim-easterbrook.me.uk
+// Copyright (C) 2021-26  Jim Easterbrook  jim@jim-easterbrook.me.uk
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -55,7 +55,6 @@ EXCEPTION(Exiv2::ExifKey::clone)
 EXTEND_KEY(Exiv2::ExifKey);
 
 // Add Exif specific enums
-#if EXIV2_VERSION_HEX >= 0x001c0000
 #ifndef SWIGIMPORTED
 DEFINE_ENUM(IfdId,)
 DEFINE_ENUM(SectionId,)
@@ -63,7 +62,6 @@ DEFINE_ENUM(SectionId,)
 IMPORT_ENUM(_tags, IfdId)
 IMPORT_ENUM(_tags, SectionId)
 #endif
-#endif // EXIV2_VERSION_HEX
 
 // Convert ExifTags::groupList() result to a Python list of GroupInfo objects
 LIST_POINTER(const Exiv2::GroupInfo*, Exiv2::GroupInfo, tagList_)

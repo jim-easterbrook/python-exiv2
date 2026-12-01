@@ -4494,10 +4494,6 @@ SWIG_AsCharPtrAndSize(PyObject *obj, char **cptr, size_t *psize, int *alloc)
 
 
 
-#define DATABUF_DATA data()
-#define DATABUF_SIZE size()
-
-
 static PyObject* Python_Exiv2_AccessMode = NULL;
 
 
@@ -4608,14 +4604,14 @@ static PyObject* _get_enum_data_Exiv2_TypeId() {
 static Py_ssize_t _len_Exiv2_DataBuf(PyObject* py_self) {
     Exiv2::DataBuf* self = NULL;
     SWIG_ConvertPtr(py_self, (void**)&self, SWIGTYPE_p_Exiv2__DataBuf, 0);
-    return self->DATABUF_SIZE;
+    return self->size();
 };
 
 
 static int buffer_fill_info(Exiv2::DataBuf* self, Py_buffer* view,
                             PyObject* exporter, int flags) {
-    return PyBuffer_FillInfo(view, exporter, self->DATABUF_DATA,
-                             self->DATABUF_SIZE, 0, flags);
+    return PyBuffer_FillInfo(view, exporter, self->data(),
+                             self->size(), 0, flags);
 };
 
 
@@ -6212,7 +6208,7 @@ SWIGINTERN PyObject *_wrap_DataBuf_data(PyObject *self, PyObject *args) {
   arg1 = reinterpret_cast< Exiv2::DataBuf * >(argp1);
   result = (Exiv2::byte *)(arg1)->data();
   {
-    resultobj = PyMemoryView_FromMemory((char*)result, arg1->DATABUF_SIZE, PyBUF_WRITE);
+    resultobj = PyMemoryView_FromMemory((char*)result, arg1->size(), PyBUF_WRITE);
     if (!resultobj)
     SWIG_fail;
     // Store a weak ref to the new memoryview

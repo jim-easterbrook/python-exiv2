@@ -83,23 +83,16 @@ class TestValueModule(unittest.TestCase):
             self.assertIsInstance(result, float)
             self.assertAlmostEqual(result, float(number), places=5)
             self.assertEqual(value.toFloat(0), value.toFloat())
-        if exiv2.testVersion(0, 28, 0):
-            result = value.toUint32(0)
-            if value.ok():
-                self.assertEqual(value.ok(), True)
-                self.check_result(result, int, int(number))
-                self.assertEqual(result, value.toUint32())
-            result = value.toInt64(0)
-            if value.ok():
-                self.assertEqual(value.ok(), True)
-                self.check_result(result, int, int(number))
-                self.assertEqual(result, value.toInt64())
-        else:
-            result = value.toLong(0)
-            if value.ok():
-                self.assertEqual(value.ok(), True)
-                self.check_result(result, int, int(number))
-                self.assertEqual(result, value.toLong())
+        result = value.toUint32(0)
+        if value.ok():
+            self.assertEqual(value.ok(), True)
+            self.check_result(result, int, int(number))
+            self.assertEqual(result, value.toUint32())
+        result = value.toInt64(0)
+        if value.ok():
+            self.assertEqual(value.ok(), True)
+            self.check_result(result, int, int(number))
+            self.assertEqual(result, value.toInt64())
         result = value.toRational(0)
         if value.ok():
             self.assertEqual(value.ok(), True)
@@ -203,8 +196,6 @@ class TestValueModule(unittest.TestCase):
         self.do_conversion_tests(value, text, data[0])
         self.do_dataarea_tests(value)
         # test bug #65
-        if not exiv2.testVersion(0, 28, 0):
-            return
         value = exiv2.CommentValue()
         # read some invalid data (odd length UTF-16)
         with self.assertWarns(DeprecationWarning):

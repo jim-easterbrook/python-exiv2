@@ -5116,11 +5116,7 @@ SWIG_AsVal_size_t (PyObject * obj, size_t *val)
 }
 
 SWIGINTERN Exiv2::BasicIo::UniquePtr Exiv2_ImageFactory_createIo__SWIG_1(Exiv2::byte const *data,size_t size){
-
-
-
         return std::make_unique<Exiv2::MemIo>(data, size);
-
     }
 #ifdef __cplusplus
 extern "C" {

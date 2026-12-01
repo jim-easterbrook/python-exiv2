@@ -174,10 +174,7 @@ class TestXmpModule(unittest.TestCase):
         self.assertEqual(datum.tagLabel(), 'Description')
         self.assertEqual(datum.tagName(), 'description')
         self.assertEqual(datum.toFloat(0), 0.0)
-        if exiv2.testVersion(0, 28, 0):
-            self.assertEqual(datum.toInt64(0), 0)
-        else:
-            self.assertEqual(datum.toLong(0), 0)
+        self.assertEqual(datum.toInt64(0), 0)
         self.assertEqual(datum.toRational(0), (0, 0))
         self.assertEqual(
             datum.toString(), 'lang="x-default" Good view of the lighthouse.,'

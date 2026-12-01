@@ -16,6 +16,9 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see
 <http://www.gnu.org/licenses/>.
 
+Changes in v0.21.0:
+  1/ Drop support for libexiv2 < 0.28.0
+
 Changes in v0.20.0:
   1/ Deprecate all use of BasicIo objects. Please let me know if this is a
      problem.

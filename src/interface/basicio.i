@@ -140,10 +140,10 @@ typedef Exiv2::ErrorCode ErrorCode;
 KEEP_REFERENCE(Exiv2::BasicIo&)
 
 // Allow BasicIo::write to take any Python buffer
-INPUT_BUFFER_RO(const Exiv2::byte* data, BUFLEN_T wcount)
+INPUT_BUFFER_RO(const Exiv2::byte* data, size_t wcount)
 
 // BasicIo::read can write to a Python buffer
-OUTPUT_BUFFER_RW(Exiv2::byte* buf, BUFLEN_T rcount)
+OUTPUT_BUFFER_RW(Exiv2::byte* buf, size_t rcount)
 
 // Use default typemap for isWriteable parameter.
 %typemap(default) bool isWriteable {$1 = false;}
@@ -218,7 +218,7 @@ static int buffer_fill_info(Exiv2::BasicIo* self, Py_buffer* view,
         SWIG_PYTHON_THREAD_BEGIN_ALLOW;
         ptr = self->mmap(writeable);
         SWIG_PYTHON_THREAD_END_ALLOW;
-    } catch(EXV_EXCEPTION const& e) {
+    } catch(Exiv2::Error const& e) {
         return -1;
     }
     return PyBuffer_FillInfo(view, exporter, ptr, ptr ? self->size() : 0,

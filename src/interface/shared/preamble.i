@@ -31,33 +31,14 @@
 #define EXV_DLLLOCAL
 #define EXV_DLLPUBLIC
 
-// Data sizes have different types in exiv2 0.27 and 0.28
-#if EXIV2_VERSION_HEX < 0x001c0000
-#define BUFLEN_T long
-#else
-#define BUFLEN_T size_t
-#endif
+// Stuff to handle unique_ptr
+%ignore UniquePtr;
 
-// Stuff to handle auto_ptr or unique_ptr
-#if EXIV2_VERSION_HEX < 0x001c0000
-    #define SMART_PTR AutoPtr
-    %ignore AutoPtr;
-
-    %define UNIQUE_PTR(pointed_type)
-    %include "std_auto_ptr.i"
-    %typemap(doctype) pointed_type##::AutoPtr #pointed_type
-    %auto_ptr(pointed_type)
-    %enddef // UNIQUE_PTR
-#else // EXIV2_VERSION_HEX
-    #define SMART_PTR UniquePtr
-    %ignore UniquePtr;
-
-    %define UNIQUE_PTR(pointed_type)
-    %include "std_unique_ptr.i"
-    %typemap(doctype) pointed_type##::UniquePtr #pointed_type
-    %unique_ptr(pointed_type)
-    %enddef // UNIQUE_PTR
-#endif // EXIV2_VERSION_HEX
+%define UNIQUE_PTR(pointed_type)
+%include "std_unique_ptr.i"
+%typemap(doctype) pointed_type##::UniquePtr #pointed_type
+%unique_ptr(pointed_type)
+%enddef // UNIQUE_PTR
 
 // Fragment to set EXV_ENABLE_FILESYSTEM on old libexiv2 versions
 %fragment("set_EXV_ENABLE_FILESYSTEM", "header") %{

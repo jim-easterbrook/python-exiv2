@@ -73,22 +73,14 @@ class TestTypesModule(unittest.TestCase):
         self.assertEqual(data, buf)
         self.assertNotEqual(buf, b'fred')
         self.assertNotEqual(b'fred', buf)
-        if exiv2.testVersion(0, 28, 0):
-            self.assertEqual(buf.cmpBytes(0, data), 0)
-            self.assertEqual(buf.cmpBytes(5, data[5:]), 0)
-            self.assertNotEqual(buf.cmpBytes(0, b'fred'), 0)
-            buf.resize(6)
-            self.assertEqual(len(buf), 6)
-            self.assertEqual(buf.empty(), False)
-            buf.resize(0)
-            self.assertEqual(buf.empty(), True)
-        else:
-            with self.assertWarns(DeprecationWarning):
-                self.check_result(buf.pData_, memoryview, data)
-            with self.assertWarns(DeprecationWarning):
-                self.check_result(buf.size_, int, len(data))
-            buf.free()
-            self.assertEqual(len(buf), 0)
+        self.assertEqual(buf.cmpBytes(0, data), 0)
+        self.assertEqual(buf.cmpBytes(5, data[5:]), 0)
+        self.assertNotEqual(buf.cmpBytes(0, b'fred'), 0)
+        buf.resize(6)
+        self.assertEqual(len(buf), 6)
+        self.assertEqual(buf.empty(), False)
+        buf.resize(0)
+        self.assertEqual(buf.empty(), True)
         buf = exiv2.DataBuf(data)
         buf.reset()
         self.assertEqual(len(buf), 0)
@@ -149,7 +141,7 @@ class TestTypesModule(unittest.TestCase):
             self.skipTest("locale environment ignored")
         # test localisation
         self.check_result(exiv2.exvGettext(str_en), str, str_de)
-        if exiv2.testVersion(0, 28, 3) or not exiv2.testVersion(0, 28, 0):
+        if exiv2.testVersion(0, 28, 3):
             with self.assertLogs('exiv2', logging.WARNING) as cm:
                 comment = exiv2.CommentValue('charset=invalid Fred')
             self.assertIn('WARNING:exiv2:Ungültiger Zeichensatz: "invalid"',
